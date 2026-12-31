@@ -67,10 +67,94 @@ function hearts(target){
   setTimeout(()=>el.remove(),1100)
  }
 }
+// The fifth tap opens a little letter. Keep the artwork out of the initial load.
+function openWish(){
+ clearTimeout(timeout)
+ toast.className=''
+ const box=document.createElement('dialog')
+ box.id='wish'
+ box.setAttribute('aria-label','恭喜获得许愿卡一张！')
+ box.innerHTML=`
+ <button class="round wishClose" aria-label="关闭许愿卡" autofocus>${icon('close')}</button>
+ <div class="wishStage">
+  <div class="wishGlow"></div>
+  <div class="wishMail" aria-hidden="true">
+   <img class="postCat" src="assets/m7.webp" alt="">
+   <div class="mailBack"></div>
+   <div class="mailLid"></div>
+  </div>
+  <div class="wishMail wishFace" aria-hidden="true">
+   <div class="mailPocket"></div>
+   <div class="mailSeal">${icon('paw')}</div>
+  </div>
+  <article class="wishCard">
+   <div class="wishFrame">
+    <div class="wishLab">和你吃饭研究所</div>
+    <div class="wishCat"><img src="assets/m11.webp" alt=""></div>
+    <h2>${icon('spark')}许愿卡${icon('spark')}</h2>
+    <p>愿望可以慢慢想，<br>想好了再告诉我吧。</p>
+    <div class="wishStub"><span>NO. 001</span><span>WISH TICKET</span></div>
+    <div class="pawStamp" aria-hidden="true">${icon('paw')}</div>
+   </div>
+  </article>
+  <div class="wishStars" aria-hidden="true"></div>
+ </div>
+ <div class="wishActions">
+  <button class="btn primary wishKeep">${icon('paw')}收下许愿卡</button>
+  <button class="wishReplay">${icon('swap')}再看一次</button>
+ </div>`
+ document.body.append(box)
+ const stage=box.querySelector('.wishStage')
+ const stars=box.querySelector('.wishStars')
+ for(let i=0;i<24;i++){
+  const angle=(i+.5)*Math.PI/12, radius=55+(i%5)*4
+  const spark=document.createElement('i')
+  spark.style.setProperty('--x',Math.cos(angle)*radius+'%')
+  spark.style.setProperty('--y',Math.sin(angle)*radius+'%')
+  spark.style.setProperty('--delay',1.28+i%4*.065+'s')
+  spark.style.setProperty('--turn',i%2?'105deg':'-78deg')
+  spark.innerHTML=icon(i%3?'spark':'heart')
+  stars.append(spark)
+ }
+ function anchor(){
+  const from=$('#chef').getBoundingClientRect(),to=stage.getBoundingClientRect()
+  stage.style.setProperty('--fromX',from.left+from.width*.5-to.left-to.width*.5+'px')
+  stage.style.setProperty('--fromY',from.top+from.height*.46-to.top-to.height*.5+'px')
+ }
+ box.onclose=()=>box.remove()
+ box.querySelector('.wishClose').onclick=()=>box.close()
+ box.onclick=e=>{if(e.target===box&&!box.classList.contains('collected')&&(state.quiet||getComputedStyle(box.querySelector('.wishActions')).visibility==='visible'))box.close()}
+ box.querySelector('.wishReplay').onclick=()=>{
+  anchor()
+  box.classList.add('restarting')
+  void box.offsetWidth
+  box.classList.remove('restarting')
+ }
+ box.querySelector('.wishKeep').onclick=async()=>{
+  if(box.classList.contains('collected'))return
+  box.classList.add('collected')
+  anchor()
+  if(!state.quiet){
+   const fly=stage.animate([{transform:'scale(1.06) rotate(4deg)',offset:.23},
+    {transform:'translate(var(--fromX),var(--fromY)) scale(.08) rotate(-14deg)',opacity:0}],
+    {duration:510,easing:'cubic-bezier(.5,0,.76,.36)',fill:'forwards'})
+   await fly.finished.catch(()=>{})
+  }
+  if(!box.open)return
+  box.close()
+  hearts($('#chef'))
+  say('恭喜获得许愿卡一张！')
+ }
+ box.showModal()
+ anchor()
+}
 let hello=0
 $('#chef').onclick=e=>{
+ const step=hello++%5
+ if(step===4)return openWish()
+ if(step===2&&!state.quiet)(new Image()).src='assets/m11.webp'
  hearts(e.currentTarget)
- say(['想吃什么？小猫来记！','今天也要好好吃饭。','再戳两下，看看小猫藏了什么。','还有一下……','恭喜获得许愿卡一张！'][hello++%5])
+ say(['想吃什么？小猫来记！','今天也要好好吃饭。','再戳两下，看看小猫藏了什么。','还有一下……'][step])
 }
 const curtain=$('.awning')
 try{
