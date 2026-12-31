@@ -8,12 +8,19 @@
 <title>今天想吃什么呀？ · 和你吃饭研究所</title>
 <meta name="description" content="今天的菜单，由你的心情决定。你负责挑喜欢的，我负责安排。">
 <link rel="icon" href="assets/m7.webp">
-<link rel="preload" href="assets/Cookie.woff?v=2" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/Cookie.woff?v=3" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/chef.webp" as="image">
-<link rel="stylesheet" href="style.css?v=2">
-<script defer src="menu.js?v=2"></script>
-<script defer src="app.js?v=2"></script>
-<script defer src="choices.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="menu.js?v=3"></script>
+<script defer src="flavors.js?v=3"></script>
+<script defer src="swipe.js?v=3"></script>
+<script defer src="app.js?v=3"></script>
+<script defer src="browse.js?v=3"></script>
+<script defer src="districts.js?v=3"></script>
+<script defer src="places.js?v=3"></script>
+<script defer src="print.js?v=3"></script>
+<script defer src="scroll.js?v=3"></script>
+<script defer src="choices.js?v=3"></script>
 </head>
 <body>
 <div class="awning" aria-hidden="true"><div class="sign"><img src="assets/m7.webp" alt=""><strong>小猫开饭啦</strong><div><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg></div></div></div>
@@ -50,34 +57,37 @@
 <section class="wrap step" id="mood">
 <h2>今天心情怎么样<i>？</i></h2>
 <p class="hint">点点小猫，可以多选，也可以换一组</p>
-<div class="moodbox"><div id="cats"></div><button class="round moreCat" id="moreCat" aria-label="换一组心情"><svg><use href="#arrow"/></svg></button></div>
+<div class="moodbox"><div class="stage"><div id="cats" class="catGroup"></div></div><button class="round moreCat" id="moreCat" aria-label="换一组心情"><svg><use href="#arrow"/></svg></button></div>
 <div class="pages"><button aria-label="第一组心情"></button><button aria-label="第二组心情"></button></div>
 <div class="moodfeedback" aria-live="polite"><p id="response"></p><button id="elsewhere" hidden></button></div>
 </section>
 <section id="taste" class="wrap step">
 <div class="taster">
-<div class="adjust">
+<svg class="inkPaw" aria-hidden="true"><use href="#paw"/></svg><svg class="inkPaw" aria-hidden="true"><use href="#paw"/></svg><div class="adjust">
 <h2>口味调一调</h2>
 <p class="hint">滑到刚刚好，看看小猫会端来什么</p>
-<div id="sliders"></div>
+<div id="sliders"></div><button id="resetTaste">重置口味</button>
 </div>
 <div class="pick">
 <span class="tape"></span>
 <strong>小猫推荐</strong>
-<button id="choice"></button>
-<button class="change" id="change"><svg><use href="#swap"/></svg>换一道</button>
+<div id="scope"><button data-scope="0" aria-pressed="true">都行</button><button data-scope="1">正餐</button><button data-scope="2">甜品</button><button data-scope="3">喝的</button></div>
+<div id="suggestions" aria-live="polite"></div>
+<button class="change" id="change"><svg><use href="#swap"/></svg>换一批</button>
 </div>
 </div>
 </section>
 <section id="menu" class="wrap step">
 <h2>翻翻今日菜单</h2>
-<p class="hint"><span id="inventory"></span> · 点开选菜或避雷</p>
+<p class="hint"><span id="inventory"></span> · 左右滑动翻页</p>
 <div class="find"><input id="query" type="search" placeholder="搜菜系或菜名" aria-label="搜索菜名和菜系"><button class="chip" id="avoid">避雷清单</button></div>
 <div id="filters"></div>
 <div id="sweet" hidden><b>今天想要哪种甜？</b><small>可多选，也可以跳过</small><div class="chips" id="flavors"></div><button id="skipSweet">都行，看看全部</button></div>
 <p id="match"></p>
-<div id="grid"></div>
-<button class="btn" id="moreFood">再来几道</button>
+<div id="shelf">
+<div class="stage"><div id="spread" class="spread"></div></div>
+<div class="turns"><button id="prev" aria-label="上一页"><svg><use href="#arrow"/></svg></button><button id="counter" aria-label="打开目录"></button><button id="next" aria-label="下一页"><svg><use href="#arrow"/></svg></button></div>
+</div>
 </section>
 </main>
 <footer><button class="logo" data-cart><img src="assets/m4.webp" width="54" height="54" alt="">看看我的想吃清单</button><a href="#top">回到开头 ↑</a></footer>

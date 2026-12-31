@@ -84,33 +84,22 @@ window.addEventListener('pointermove',e=>{
  scene.style.setProperty('--dx',((e.clientX/innerWidth-.5)*14)+'px')
  scene.style.setProperty('--dy',((e.clientY/innerHeight-.5)*10)+'px')
 },{passive:true})
-function onScroll(){
- scene.style.setProperty('--scroll',Math.min(scrollY*.065,32)+'px')
- $('.dock').hidden=$('.listBtn .count').textContent==='0'||scrollY<$('#taste').offsetTop-300
- const active=['menu','taste','mood'].find(id=>$('#'+id).getBoundingClientRect().top<innerHeight*.42)
- $$('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+active))
-}
-addEventListener('scroll',onScroll,{passive:true})
-const reveal=new IntersectionObserver(entries=>entries.forEach(entry=>{
- if(entry.isIntersecting){
-  if(!state.quiet&&entry.boundingClientRect.top>120)entry.target.animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:480,easing:'ease-out'})
-  reveal.unobserve(entry.target)
- }
-}))
-$$('.step').forEach(el=>reveal.observe(el))
 const strip=[38,32,2,9,7,3,18,4,15,14,30,6]
 $('#ticker').innerHTML=[0,1].map(copy=>'<div class="run" '+(copy?'aria-hidden="true"':'')+'>'+strip.map(i=>'<button '+(copy?'tabindex="-1"':'')+' data-food="'+i+'">'+pic(i)+menu[i].name+'</button>'+icon('heart')).join('')+'</div>').join('')
-let page=0,offset=0,group=0,limit=12,pickId=-1
+let page=0
 function toggle(arr,value){
  const index=arr.indexOf(value)
  if(index===-1)arr.push(value)
  else arr.splice(index,1)
 }
-function cats(n){
+function catsHTML(n){
+ return moods.map(([name],i)=>Math.floor(i/6)!==n?'':'<button class="cat" style="--bg:'+['#ffeab7','#e5eedb','#ffdfd8','#ffe7c8','#f7dfe6','#e6ebf5'][i%6]+'" data-mood="'+i+'" aria-pressed="'+state.mood.includes(i)+'">'+pic(i,'m')+name+'</button>').join('')
+}
+function cats(n,slide=false){
  page=n
- $('#cats').innerHTML=moods.map(([name],i)=>Math.floor(i/6)!==n?'':'<button class="cat" style="--bg:'+['#ffeab7','#e5eedb','#ffdfd8','#ffe7c8','#f7dfe6','#e6ebf5'][i%6]+'" data-mood="'+i+'" aria-pressed="'+state.mood.includes(i)+'">'+pic(i,'m')+name+'</button>').join('')
+ $('#cats').innerHTML=catsHTML(n)
  $$('.pages button').forEach((el,i)=>{el.classList.toggle('active',page===i);el.setAttribute('aria-pressed',page===i)})
- if(!state.quiet)$$('.cat img').forEach((el,i)=>el.animate([{scale:.65,rotate:'-9deg'},{scale:1.08},{scale:1}],{duration:350,delay:i*40,fill:'backwards'}))
+ if(!state.quiet&&!slide)$$('#cats .cat img').forEach((el,i)=>el.animate([{scale:.65,rotate:'-9deg'},{scale:1.08},{scale:1}],{duration:350,delay:i*40,fill:'backwards'}))
  feedback()
 }
 function feedback(){
@@ -120,7 +109,7 @@ function feedback(){
  $('#elsewhere').hidden=!hidden.length
  $('#elsewhere').textContent='另一组还选了「'+hidden.map(i=>moods[i][0]).join('、')+'」'
 }
-$('#elsewhere').onclick=()=>cats(1-page)
+
 function dance(b,i){
  if(state.quiet)return
  const img=b.querySelector('img')
@@ -149,14 +138,10 @@ $('#cats').onclick=e=>{
  if(state.mood.includes(i)){hearts(b);dance(b,i)}
  feedback();refresh()
 }
-$('#moreCat').onclick=()=>cats(1-page)
-$$('.pages button').forEach((b,i)=>b.onclick=()=>cats(i))
-let swipe
-$('#cats').addEventListener('touchstart',e=>swipe=e.touches[0],{passive:true})
-$('#cats').addEventListener('touchend',e=>{
- const finger=e.changedTouches[0]
- if(swipe&&Math.abs(swipe.clientX-finger.clientX)>65&&Math.abs(swipe.clientY-finger.clientY)<40)cats(1-page)
-},{passive:true})
+const moodRail=swipeRail($('#cats'),()=>catsHTML(1-page),()=>cats(1-page,true))
+$('#moreCat').onclick=()=>moodRail.turn(1)
+$('#elsewhere').onclick=()=>moodRail.turn(page?-1:1)
+$$('.pages button').forEach((b,i)=>b.onclick=()=>{if(i!==page)moodRail.turn(i-page)})
 function track(left,right,val,accent='var(--red)'){
  return '<label class="track" style="--accent:'+accent+'"><span>'+left+'</span><output></output><span>'+right+'</span><input aria-label="'+left+' 到 '+right+'" type="range" min="0" max="100" value="'+val+'"></label>'
 }
@@ -173,105 +158,23 @@ $$('#sliders input').forEach((input,i)=>{
  input.oninput=()=>{
   state.taste[i]=+input.value
   if(!state.touched.includes(i))state.touched.push(i)
-  show();offset=0;recommend()
+  show();if(!requestTimer)requestTimer=setTimeout(()=>{requestTimer=0;recommend()},220)
  }
- input.onchange=refresh
+ input.onchange=()=>{if(requestTimer){clearTimeout(requestTimer);requestTimer=0;recommend()}save()}
 })
-function score(item){
- if(!state.mood.length&&!state.touched.length&&!state.sweet.length)return 0
- const affinity=state.mood.reduce((v,i)=>v+(moods[i][1].includes(item.id)?1:0),0)
- return item.profile.reduce((v,n,i)=>{
-  if(!state.touched.includes(i))return v
-  const diff=n-state.taste[i]/10
-  return v+diff*diff*1.3*(i===2&&diff>0?1.8:1)
- },0)-affinity*23-(state.sweet.length&&flavored(item)?55:0)
-}
-const family=id=>'@'+id
-const available=f=>!visible(f)||state.avoid[family(f.id)]?[]:f.dishes.filter(d=>!state.avoid[d])
-const flavored=f=>sweetTags[f.id]?.some(i=>state.sweet.includes(i))
-function eligible(){
- return menu.filter(f=>available(f).length&&!(state.taste[2]===0&&f.profile[2]>0))
-}
-function recommend(){
- const pool=eligible().sort((a,b)=>score(a)-score(b))
- const item=pool[offset%pool.length]
- $('#change').disabled=pool.length<2
- $('#choice').disabled=!item
- if(!item){pickId=-1;$('#choice').textContent='没有合适的了，试试调整避雷清单';return}
- if(pickId===item.id)return
- pickId=item.id
- $('#choice').innerHTML=pic(item.id)+'<span>'+item.name+' '+icon('arrow')+'</span>'
-}
-$('#choice').onclick=()=>food(pickId)
-$('#change').onclick=()=>{offset++;recommend()}
 
-$('#filters').innerHTML=groups.map((name,i)=>'<button class="chip" data-group="'+i+'">'+name+'</button>').join('')
-$('#filters button').insertAdjacentHTML('afterend','<label class="extra"><input type="checkbox" id="fish">鱼类</label><label class="extra"><input type="checkbox" id="raw">生食</label>')
-$('#filters').insertAdjacentHTML('afterend','<div class="remember"><span id="remember"></span></div>')
-for(const k of ['fish','raw']){
- const input=$('#'+k)
- input.checked=state[k]
- input.onchange=()=>{
-  state[k]=input.checked
-  group=0;limit=12;$('#query').value=''
-  syncOrder();counts();refresh()
-  if(!state[k]&&Object.keys(state.cart).some(i=>!visible(menu[i])))say('相关选择已收起，重新勾选就能恢复。')
- }
-}
-$('#filters').onclick=e=>{
- if(!e.target.hasAttribute('data-group'))return
- group=+e.target.dataset.group;limit=12;$('#query').value='';renderMenu()
-}
-$('#query').oninput=()=>{group=0;limit=12;renderMenu()}
-$('#flavors').innerHTML=flavors.map((s,i)=>'<button class="chip" data-taste="'+i+'">'+s+'</button>').join('')
-$('#flavors').onclick=e=>{
- if(!e.target.matches('[data-taste]'))return
- toggle(state.sweet,+e.target.dataset.taste);refresh()
-}
-$('#skipSweet').onclick=()=>{state.sweet=[];refresh()}
-function renderMenu(){
- const show=menu.filter(visible)
- $('#inventory').textContent=show.length+' 类 · '+show.flatMap(f=>f.dishes).length+' 道'
- const omit=[!state.fish&&'鱼',!state.raw&&'生食'].filter(Boolean)
- $('#remember').textContent=omit.length?'我记得你不太爱吃'+omit.join('和')+'，先帮你收起来了。':'都放回菜单啦，今天想试什么？'
- const q=$('#query').value.trim()
- const sweet=group===6||group===7
- $('#sweet').hidden=!sweet
- $$('#flavors button').forEach((b,i)=>{
-  b.hidden=!menu.some(f=>f.group===group&&sweetTags[f.id]?.includes(i))&&!state.sweet.includes(i)
-  b.setAttribute('aria-pressed',state.sweet.includes(i))
- })
- $$('#filters button').forEach((b,i)=>{b.classList.toggle('active',i===group);b.setAttribute('aria-pressed',group===i)})
- let items=show.filter(f=>(!group||f.group===group)&&(!q||[f.name,...f.dishes].some(s=>s.includes(q))))
- if(sweet&&state.sweet.length)items.sort((a,b)=>Number(!!flavored(b))-Number(!!flavored(a)))
- else if(group===1)items.sort((a,b)=>[32,8,33,34,48,49,50,59].includes(b.id)-[32,8,33,34,48,49,50,59].includes(a.id))
- else if(!group&&!q)items.sort((a,b)=>score(a)-score(b))
- if(!q&&(state.fish||state.raw))items.sort((a,b)=>(extras[b.id]?.length||0)-(extras[a.id]?.length||0))
- $('#match').textContent=!items.length?'没找到，试试别的菜名':sweet&&state.sweet.length?'喜欢的口味排在前面':q?'找到 '+items.length+' 类相关美食':''
- $('#grid').innerHTML=items.slice(0,limit).map(f=>{
-  const matches=q?f.dishes.filter(d=>d.includes(q)):[]
-  const off=!available(f).length
-  return '<button class="dish'+(off?' excluded':'')+'" data-food="'+f.id+'">'+pic(f.id,'f',true)+(state.cart[f.id]?icon('heart'):'')+f.name+'<small>'+(off?'已避开 · 点开可修改':(matches.length?matches:available(f)).slice(0,2).join(' · '))+'</small></button>'
- }).join('')
- $('#moreFood').hidden=items.length<=limit
- $('#moreFood').textContent='再看 '+Math.min(12,items.length-limit)+' 类'
-}
-$('#moreFood').onclick=()=>{limit+=12;renderMenu()}
-function refresh(){offset=0;recommend();renderMenu();save()}
 function counts(){
  const count=picks().length
  $$('.count').forEach(el=>el.textContent=count)
  $('#avoid').textContent='避雷清单 '+Object.keys(state.avoid).length
- $$('.dish').forEach(b=>{
-  if(state.cart[b.dataset.food]&&!b.querySelector('svg'))b.insertAdjacentHTML('beforeend',icon('heart'))
-  else if(!state.cart[b.dataset.food])b.querySelector('svg')?.remove()
- })
+
  $$('.run button').forEach(b=>b.disabled=!available(menu[b.dataset.food]).length)
  onScroll();save()
 }
 
 let timer
 function openPanel(html){
+ modal.className=""
  clearInterval(timer)
  toast.className=''
  panel.innerHTML=html
@@ -295,9 +198,10 @@ function chips(selector,arr,onchange=()=>{}){
   onchange()
  })
 }
-function food(id,source='menu'){
+function food(id,source='menu',suggested=''){
  if(!visible(menu[id]))return
  const f=menu[id],old=state.cart[id],dishes=[...(old?.dishes||[])]
+ if(suggested&&available(f).includes(suggested)&&!dishes.includes(suggested))dishes.push(suggested)
  const cat=family(id),draft={...state.avoid}
  let want=old?.want??50,mode=0
  let rated=old?.rated??(!!old&&old.want!==78)
@@ -423,29 +327,7 @@ function cart(){
  $('#finish').onclick=ticket
 }
 
-function ticket(){
- const lines=[]
- if(state.mood.length)lines.push('今天的心情 · '+state.mood.map(i=>moods[i][0]).join('、'))
- if(state.touched.length)lines.push([...state.touched].sort().map(i=>['饭量','浓淡','辣度','尝鲜'][i]+' · '+level(i,state.taste[i])+'  '+state.taste[i]+'/100').join('\n'))
- receiptLines(lines)
- if(state.after.length)lines.push('饭后想一起 · '+state.after.join('、'))
- if(state.note.trim())lines.push('小备注 · '+state.note.trim())
- const text='今日点菜单\n\n'+lines.join('\n\n')+'\n\n选好啦，开饭吧！'
- openPanel('<div class="ticket"><img alt="" src="assets/m4.webp"><h2 id="modalTitle">今日点菜单</h2><pre></pre><b>选好啦，开饭吧！</b></div><p>小票只在本机，记得发给约你吃饭的人哦。</p><div class="ticketTools"><button class="btn primary" id="copy">复制小票</button><button class="btn" id="asPic">生成图片</button>'+(navigator.share?'<button class="change" id="share">分享</button>':'')+'</div><button class="change" id="back">返回修改</button>')
- $('.ticket pre').textContent=lines.join('\n\n')
- $('#copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(text);say('复制好了，去聊天框粘贴吧！')}
-  catch{
-   let area=$('#manual')
-   if(!area){area=document.createElement('textarea');area.className='note';area.id='manual';area.readOnly=true;area.value=text;$('.ticketTools').before(area)}
-   area.focus();area.select();area.setSelectionRange(0,text.length)
-   say(document.execCommand('copy')?'已复制小票':'长按选中的小票文字即可复制')
-  }
- }
- if($('#share'))$('#share').onclick=async()=>{try{await navigator.share({text})}catch(e){if(e.name!=='AbortError')say('请使用复制小票')}}
- $('#back').onclick=cart
- $('#asPic').onclick=()=>picture(lines)
-}
+
 document.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b)return
@@ -453,51 +335,3 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-roll'))roll()
  if(b.hasAttribute('data-food'))food(+b.dataset.food)
 })
-
-
-
-async function picture(lines){
- const btn=$('#asPic')
- btn.disabled=true
- try{
-  const cat=$('.ticket img')
-  await Promise.all([cat.decode(),document.fonts.ready])
-  const canvas=document.createElement('canvas')
-  const ctx=canvas.getContext('2d')
-  const font='30px "PingFang SC","Microsoft YaHei",sans-serif'
-  ctx.font=font
-  const rows=[]
-  for(const block of lines){
-   for(const str of block.split('\n')){
-    let row=''
-    for(const c of str){
-     if(ctx.measureText(row+c).width>578){rows.push(row);row=''}
-     row+=c
-    }
-    rows.push(row)
-   }
-   rows.push('')
-  }
-  const height=420+rows.length*49
-  canvas.width=1440;canvas.height=height*2
-  ctx.scale(2,2)
-  ctx.fillStyle='#fff2de';ctx.fillRect(0,0,720,height)
-  ctx.fillStyle='#fffdf4';ctx.fillRect(35,35,650,height-70)
-  ctx.fillStyle='#ffa898'
-  for(let i=0;i<720;i+=48)for(const y of [0,height-22])ctx.fillRect(i,y,24,22)
-  ctx.drawImage(cat,284,46,152,152)
-  ctx.fillStyle='#522e20';ctx.font='54px Cookie,sans-serif';ctx.textAlign='center'
-  ctx.fillText('今日点菜单',360,249)
-  ctx.strokeStyle='#ddb994';ctx.lineWidth=3;ctx.setLineDash([10,8])
-  for(const y of [285,height-139]){ctx.beginPath();ctx.moveTo(70,y);ctx.lineTo(650,y);ctx.stroke()}
-  ctx.font=font;ctx.textAlign='left'
-  rows.forEach((s,i)=>ctx.fillText(s,72,342+i*49))
-  ctx.fillStyle='#c23d2b';ctx.textAlign='center';ctx.font='34px Cookie,sans-serif'
-  ctx.fillText('选好啦，开饭吧！',360,height-77)
-  const url=canvas.toDataURL('image/png')
-  if(!modal.open||!btn.isConnected)return
-  openPanel('<h2 id="modalTitle">双人小票</h2><p>长按图片保存，或下载后分享</p><img id="finished" alt="双人小票"><a class="btn primary saveImage" download="今日点菜单.png">下载小票</a><button class="change" id="toTicket">返回小票</button>')
-  $('#finished').src=url;$('.saveImage').href=url;$('#toTicket').onclick=ticket
- }catch{say('当前浏览器无法生成图片，可以复制文字或截图。')}
- finally{btn.disabled=false}
-}

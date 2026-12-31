@@ -31,8 +31,6 @@ function areaSummary(){
 }
 function receiptLines(lines){
  if(state.sweet.length)lines.push('甜口偏好 · '+state.sweet.map(i=>flavors[i]).join('、'))
- const hidden=[!state.fish&&'鱼类',!state.raw&&'生食'].filter(Boolean)
- if(hidden.length)lines.push('先避开 · '+hidden.join('、'))
  const list=picks()
  if(state.champ)lines.push('对战冠军 · '+list.find(p=>p.key===state.champ)?.name)
  lines.push(list.map((p,i)=>(i+1)+'. '+p.name+(tier(p)?'  ['+tier(p)+']':'')+(p.rated?'  '+p.want+'%':'')).join('\n'))
@@ -43,32 +41,7 @@ function receiptLines(lines){
  if(state.anywhere)lines.push('商圈 · 去哪儿都行')
  if(state.places.length)lines.push('首选 · '+areas[state.places[0]][0]+(state.places.length>1?'\n备选 · '+state.places.slice(1).map(i=>areas[i][0]).join('、'):''))
 }
-function places(){
- let selected=state.places.slice(),any=state.anywhere
- openPanel('<h2 id="modalTitle">北京，去哪儿吃？</h2><p>先选的是首选，点星星可以换首选。</p><button class="chip" id="anywhere">去哪儿都行</button><div id="places"></div><div class="stickySave"><button class="btn primary" id="savePlace">选好啦</button><button id="skipPlace">跳过</button></div>')
- function paint(){
-  $('#anywhere').setAttribute('aria-pressed',any)
-  $('#places').innerHTML=areas.map(([name,desc,tag],i)=>{
-   const at=selected.indexOf(i)
-   return '<div class="place" data-selected="'+(at>=0)+'"><button data-area="'+i+'" aria-pressed="'+(at>=0)+'"><b>'+name+'</b><span>'+(at===0?'首选':at>0?'备选':tag)+'</span><small>'+desc+'</small></button><button aria-label="把'+name+'设为首选" data-first="'+i+'">'+(at===0?'★':'☆')+'</button></div>'
-  }).join('')
-  $('#savePlace').textContent=selected.length?'选好啦 · '+selected.length:any?'都可以':'暂不选择'
- }
- $('#places').onclick=e=>{
-  const b=e.target.closest('button')
-  if(!b)return
-  any=false
-  if(b.hasAttribute('data-first')){
-   const id=+b.dataset.first
-   selected=[id,...selected.filter(i=>i!==id)]
-  }else toggle(selected,+b.dataset.area)
-  paint()
- }
- $('#anywhere').onclick=()=>{any=!any;selected=[];paint()}
- $('#savePlace').onclick=()=>{state.places=selected;state.anywhere=any;save();cart()}
- $('#skipPlace').onclick=cart
- paint()
-}
+
 function battle(list){
  const queue=list.slice()
  for(let i=queue.length-1;i>0;i--){
