@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffaed">
+<meta name="robots" content="noindex,nofollow">
+<title>今天想吃什么呀？ · 和你吃饭研究所</title>
+<meta name="description" content="今天的菜单，由你的心情决定。你负责挑喜欢的，我负责安排。">
+<link rel="icon" href="assets/m7.webp">
+<link rel="preload" href="assets/Cookie.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/chef.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script defer src="menu.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="awning" aria-hidden="true"></div>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21S2 15 2 8.4C2 2.5 9 1.2 12 6c3-4.8 10-3.5 10 2.4C22 15 12 21 12 21Z"/></symbol>
+<symbol id="die" viewBox="0 0 24 24"><g transform="rotate(13 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.5" d="M8 8h.01M16 16h.01M12 12h.01M16 8h.01M8 16h.01"/></g></symbol>
+<symbol id="paw" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><ellipse cx="8" cy="5" rx="2.65" ry="3.8" transform="rotate(-12 8 5)"/><ellipse cx="16" cy="5" rx="2.65" ry="3.8" transform="rotate(12 16 5)"/><ellipse rx="2.6" ry="3.6" cx="3.2" cy="11" transform="rotate(-23 3 11)"/><ellipse rx="2.6" ry="3.6" cx="20.8" cy="11" transform="rotate(23 20.8 11)"/><path d="M5 17Q12 4 19 17C22 23 16 23 12 21.5C8 23 2 23 5 17"/></g></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 6v12M16 6v12"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4L20 12 6 20Z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24"><path d="M3 11A9 9 0 0 1 19.6 7L21 9m0-5v5h-5M21 13A9 9 0 0 1 4.4 17L3 15m0 5v-5h5"/></symbol>
+<symbol id="spark" viewBox="0 0 32 36"><path fill="#ffd15b" stroke="#e69626" d="M16 2Q17 16 30 18 18 20 16 34 14 21 2 18 14 16 16 2Z"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a class="logo" href="#top"><img src="assets/m7.webp" width="52" height="52" alt="">和你吃饭研究所</a>
+<nav><a href="#mood">选心情</a><a href="#taste">调口味</a><a href="#menu">逛菜单</a></nav>
+<div class="tools"><button class="round" id="motion" aria-label="暂停动画"><svg><use href="#pause"/></svg></button><button class="listBtn" data-cart><svg><use href="#heart"/></svg>想吃清单 <b class="count">0</b></button></div>
+</div></header>
+<main id="top">
+<section class="wrap hero">
+<div class="hello">
+<h1><span class="first">今天想吃<svg class="rays" viewBox="0 0 58 53"><path d="M7 26 13 4M24 31 43 12M31 47l22-5"/></svg></span><br><span class="second">什么呀<svg class="swoosh" viewBox="0 0 300 28" preserveAspectRatio="none"><path d="M7 21Q116 -5 293 15"/></svg></span><em>？</em></h1>
+<p>你负责挑喜欢的，我负责安排 <svg><use href="#heart"/></svg></p>
+<div class="actions"><a href="#mood" class="btn primary"><svg><use href="#paw"/></svg>开始点餐</a><button class="btn" data-roll><svg><use href="#die"/></svg>随机抽一道</button></div>
+</div>
+<div class="scene">
+<button id="chef" aria-label="和小猫打招呼"><img src="assets/chef.webp" alt="小猫厨师在格子餐布上摆好了火锅、寿司和蛋糕" width="1344" height="896" fetchpriority="high"></button>
+<svg class="twinkle"><use href="#spark"/></svg><svg class="twinkle small"><use href="#spark"/></svg>
+</div>
+</section>
+<div class="ribbon" aria-label="流动菜单"><div id="ticker"></div></div>
+<section class="wrap step" id="mood">
+<h2>今天心情怎么样<i>？</i></h2>
+<p class="hint">点点小猫，可以多选，也可以换一组</p>
+<div class="moodbox"><div id="cats"></div><button class="round moreCat" id="moreCat" aria-label="换一组心情"><svg><use href="#arrow"/></svg></button></div>
+<div class="pages"><button aria-label="第一组心情"></button><button aria-label="第二组心情"></button></div>
+<p id="response" aria-live="polite"></p>
+</section>
+<section id="taste" class="wrap step">
+<div class="taster">
+<div class="adjust">
+<h2>口味调一调</h2>
+<p class="hint">滑到刚刚好，看看小猫会端来什么</p>
+<div id="sliders"></div>
+</div>
+<div class="pick">
+<span class="tape"></span>
+<strong>小猫推荐</strong>
+<button id="choice"></button>
+<button class="change" id="change"><svg><use href="#swap"/></svg>换一道</button>
+</div>
+</div>
+</section>
+<section id="menu" class="wrap step">
+<h2>翻翻今日菜单</h2>
+<p class="hint">点开看具体菜品，喜欢就收进清单</p>
+<div id="filters"></div>
+<div id="grid"></div>
+<button class="btn" id="moreFood">再来几道</button>
+</section>
+</main>
+<footer><button class="logo" data-cart><img src="assets/m4.webp" width="54" height="54" alt="">看看我的想吃清单</button><a href="#top">回到开头 ↑</a></footer>
+<button class="dock btn primary" data-cart hidden><svg><use href="#heart"/></svg>想吃清单 <b class="count">0</b><svg><use href="#arrow"/></svg></button>
+<dialog id="modal" aria-labelledby="modalTitle"><button id="closeBtn" aria-label="关闭" class="round"><svg><use href="#close"/></svg></button><div id="panel"></div></dialog>
+<div id="toast" role="status"></div>
+</body></html>
