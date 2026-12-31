@@ -1,6 +1,6 @@
 @font-face{font-family:Head;src:url(assets/Head.woff?v=5);font-display:swap}
-@font-face{font-family:Cookie;src:url(assets/Cookie.woff?v=5);font-display:swap}
-@font-face{font-family:Bun;src:url(assets/Bun.woff?v=5);font-display:swap}
+@font-face{font-family:Cookie;src:url(assets/Cookie.woff?v=6);font-display:swap}
+@font-face{font-family:Bun;src:url(assets/Bun.woff?v=6);font-display:swap}
 :root{--ink:#522e20;--soft:#885d46;--red:#ec503c;--deep:#ae3728;--milk:#fff9ec;--paper:#fffef7;--line:#edd6b8;--peach:#ffe4d7;--gold:#ffcb55;--body:"PingFang SC","Microsoft YaHei",sans-serif;--round:Bun,var(--body);--title:Head,Cookie,Bun,var(--body)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:96px}
@@ -474,7 +474,7 @@ dialog.mapDialog{width:min(96%,560px);max-height:94dvh}
 @media(max-height:720px){.mapBox{max-width:310px}#spots{height:84px}.mapDialog #panel{padding:16px 12px 2px}#mapChoice{padding:6px 0}}
 @media(max-width:375px){#mapChoice b{font-size:16px}#mapChoice button{font-size:13px;padding:7px}.mapSearch input{font-size:14px}}
 /* Receipt */
-@font-face{font-family:Receipt;src:url(assets/Receipt.woff)}
+@font-face{font-family:Receipt;src:url(assets/Receipt.woff?v=6)}
 .sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .printDialog{background:#ede0ca}
 .printDialog #panel{padding:38px 14px 18px}
@@ -496,7 +496,7 @@ dialog.mapDialog{width:min(96%,560px);max-height:94dvh}
 .illustration img{width:98%;height:100%;translate:0 calc(var(--depth,0)*-12px);rotate:calc(var(--depth,0)*-5deg)}
 .courseInfo{width:100%;display:grid;gap:6px}
 .courseInfo b{font:21px/1.18 var(--title)}
-.courseInfo small{color:var(--soft);font-size:13px;line-height:1.3}
+.courseInfo small{color:var(--soft);font:13px/1.3 var(--round)}
 .detailBtn{font:15px var(--round);color:#98512e;padding:9px 2px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#d1a483}
 .quickAdd{font:15px var(--round);border-radius:24px;padding:10px 15px;background:var(--red);color:white;box-shadow:0 3px #9e3623;white-space:nowrap;transition:scale .2s}
 .quickAdd:active{scale:.95}
@@ -521,7 +521,7 @@ dialog.mapDialog{width:min(96%,560px);max-height:94dvh}
  .courseInfo{gap:0}
  .courseInfo b{font-size:clamp(15px,4.2vw,19px)}
  .courseInfo small{display:none}
- .detailBtn{font-size:13px;padding:7px 3px 9px}
+ .detailBtn{font-size:clamp(13px,3.6vw,14px);padding:7px 3px 9px}
  .quickAdd{font-size:14px;padding:9px 12px}
  #menu .chapters{margin-top:5px;gap:1px}
  #menu .chapters button{font-size:15px;padding:7px 6px}

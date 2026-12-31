@@ -147,7 +147,7 @@ function paintPage(){
  $('#prev').disabled=$('#next').disabled=pages.length<2
 }
 const nextIndex=dir=>(leaf+dir+pages.length)%pages.length
-const rail=swipeRail($('#spread'),dir=>pageHTML(nextIndex(dir)),dir=>{leaf=nextIndex(dir);paintPage()},()=>pages.length>1)
+const rail=swipeRail($('#spread'),dir=>pageHTML(nextIndex(dir)),dir=>{leaf=nextIndex(dir);paintPage()},()=>pages.length>1,1.5)
 $('#prev').onclick=()=>rail.turn(-1)
 $('#next').onclick=()=>rail.turn(1)
 $('#spread').onclick=e=>{

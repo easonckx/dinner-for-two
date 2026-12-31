@@ -1,6 +1,6 @@
 // Coordinates are measured in pages. Release follows the exact solution of
 // x'' + 2*zeta*omega*x' + omega^2*x = 0, independent of display refresh rate.
-function swipeRail(el,preview,commit,enabled=()=>true){
+function swipeRail(el,preview,commit,enabled=()=>true,turnDurationScale=1){
  const stage=el.parentElement
  let x=0,v=0,width=0,frame=0,drag=null,side=0,ghost,blurTimer,block=false
  const filterId='trail-'+el.id
@@ -34,7 +34,7 @@ function swipeRail(el,preview,commit,enabled=()=>true){
   el.style.filter=filter
   if(ghost)ghost.style.filter=filter
  }
- function paint(impact=0){
+ function paint(impact=0,rate=1){
   if(state.quiet)return
   if(Math.abs(x)>.078||!ghost)showNeighbor(x<0?1:-1)
   const put=(node,n)=>{
@@ -43,7 +43,7 @@ function swipeRail(el,preview,commit,enabled=()=>true){
   }
   put(el,x)
   if(ghost)put(ghost,x+side)
-  blur(v)
+  blur(v*rate)
  }
  function settle(dir,velocity){
   clearTimeout(blurTimer);cancelAnimationFrame(frame)
@@ -53,18 +53,20 @@ function swipeRail(el,preview,commit,enabled=()=>true){
    side=0;ghost?.remove();ghost=null
   }
   if(state.quiet){clear();return}
+  // Stretch the whole turn, including the bounce, without slowing direct dragging.
+  const rate=dir?1/turnDurationScale:1
   const start=performance.now(),initial=x
   const speed=Math.max(-5.6,Math.min(5.6,velocity))
   const omega=19.5,ratio=dir ? .66 : .73,d=omega*ratio,w=omega*Math.sqrt(1-ratio*ratio)
   const a=initial,b=(speed+d*a)/w
   let hit=-1
   function animate(now){
-   const t=Math.max(0,(now-start)/1000),c=Math.cos(w*t),s=Math.sin(w*t),decay=Math.exp(-d*t)
+   const t=Math.max(0,(now-start)*rate/1000),c=Math.cos(w*t),s=Math.sin(w*t),decay=Math.exp(-d*t)
    x=decay*(a*c+b*s);v=decay*w*(b*c-a*s)-d*x
    if(hit<0&&x*initial<0)hit=t
    const u=t-hit
    const squash=hit<0?0:Math.sin(27*u)*Math.exp(-12*u)*(.036+.004*Math.abs(speed))
-   paint(squash)
+   paint(squash,rate)
    if(state.quiet||t>.62||(Math.abs(x)*width<.24&&Math.abs(v)*width<8&&t>.27))clear()
    else frame=requestAnimationFrame(animate)
   }
