@@ -8,14 +8,15 @@
 <title>今天想吃什么呀？ · 和你吃饭研究所</title>
 <meta name="description" content="今天的菜单，由你的心情决定。你负责挑喜欢的，我负责安排。">
 <link rel="icon" href="assets/m7.webp">
-<link rel="preload" href="assets/Cookie.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/Cookie.woff?v=2" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/chef.webp" as="image">
-<link rel="stylesheet" href="style.css">
-<script defer src="menu.js"></script>
-<script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="menu.js?v=2"></script>
+<script defer src="app.js?v=2"></script>
+<script defer src="choices.js?v=2"></script>
 </head>
 <body>
-<div class="awning" aria-hidden="true"></div>
+<div class="awning" aria-hidden="true"><div class="sign"><img src="assets/m7.webp" alt=""><strong>小猫开饭啦</strong><div><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg></div></div></div>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
 <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21S2 15 2 8.4C2 2.5 9 1.2 12 6c3-4.8 10-3.5 10 2.4C22 15 12 21 12 21Z"/></symbol>
 <symbol id="die" viewBox="0 0 24 24"><g transform="rotate(13 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.5" d="M8 8h.01M16 16h.01M12 12h.01M16 8h.01M8 16h.01"/></g></symbol>
@@ -38,10 +39,10 @@
 <div class="hello">
 <h1><span class="first">今天想吃<svg class="rays" viewBox="0 0 58 53"><path d="M7 26 13 4M24 31 43 12M31 47l22-5"/></svg></span><br><span class="second">什么呀<svg class="swoosh" viewBox="0 0 300 28" preserveAspectRatio="none"><path d="M7 21Q116 -5 293 15"/></svg></span><em>？</em></h1>
 <p>你负责挑喜欢的，我负责安排 <svg><use href="#heart"/></svg></p>
-<div class="actions"><a href="#mood" class="btn primary"><svg><use href="#paw"/></svg>开始点餐</a><button class="btn" data-roll><svg><use href="#die"/></svg>随机抽一道</button></div>
+<div class="actions"><a href="#mood" class="btn primary"><svg><use href="#paw"/></svg>开始点餐</a><button class="btn" data-roll><svg><use href="#die"/></svg>随机抽一张</button></div>
 </div>
 <div class="scene">
-<button id="chef" aria-label="和小猫打招呼"><img src="assets/chef.webp" alt="小猫厨师在格子餐布上摆好了火锅、寿司和蛋糕" width="1344" height="896" fetchpriority="high"></button>
+<button id="chef" aria-label="和小猫打招呼"><img src="assets/chef.webp" alt="小猫厨师在格子餐布上摆好了火锅和蛋糕" width="1344" height="896" fetchpriority="high"></button>
 <svg class="twinkle"><use href="#spark"/></svg><svg class="twinkle small"><use href="#spark"/></svg>
 </div>
 </section>
@@ -51,7 +52,7 @@
 <p class="hint">点点小猫，可以多选，也可以换一组</p>
 <div class="moodbox"><div id="cats"></div><button class="round moreCat" id="moreCat" aria-label="换一组心情"><svg><use href="#arrow"/></svg></button></div>
 <div class="pages"><button aria-label="第一组心情"></button><button aria-label="第二组心情"></button></div>
-<p id="response" aria-live="polite"></p>
+<div class="moodfeedback" aria-live="polite"><p id="response"></p><button id="elsewhere" hidden></button></div>
 </section>
 <section id="taste" class="wrap step">
 <div class="taster">
@@ -70,8 +71,11 @@
 </section>
 <section id="menu" class="wrap step">
 <h2>翻翻今日菜单</h2>
-<p class="hint">点开看具体菜品，喜欢就收进清单</p>
+<p class="hint"><span id="inventory"></span> · 点开选菜或避雷</p>
+<div class="find"><input id="query" type="search" placeholder="搜菜系或菜名" aria-label="搜索菜名和菜系"><button class="chip" id="avoid">避雷清单</button></div>
 <div id="filters"></div>
+<div id="sweet" hidden><b>今天想要哪种甜？</b><small>可多选，也可以跳过</small><div class="chips" id="flavors"></div><button id="skipSweet">都行，看看全部</button></div>
+<p id="match"></p>
 <div id="grid"></div>
 <button class="btn" id="moreFood">再来几道</button>
 </section>
