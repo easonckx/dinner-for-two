@@ -11,7 +11,7 @@ function ticket(){
  const day=[now.getFullYear(),two(now.getMonth()+1),two(now.getDate())].join('/')
  const time=[two(now.getHours()),two(now.getMinutes()),two(now.getSeconds())].join(':')
  const num=(day+time).replace(/\D/g,'').slice(2)
- openPanel('<h2 id="modalTitle" class="sr">今日点菜单</h2><div class="machine"><span>NEKO · POS 02</span><i></i><div></div></div><div class="feed"><img id="paper" alt="正在打印小票"></div><div class="ticketTools"><button class="btn primary" id="copy">复制小票</button><button class="btn" id="asPic" disabled>保存图片</button>'+(navigator.share?'<button id="share" class="change">分享</button>':'')+'</div><button id="back" class="change">返回修改</button>')
+ openPanel('<h2 id="modalTitle" class="sr">今日点菜单</h2><div class="machine"><span>NEKO · POS 02</span><i></i><div></div></div><div class="feed loading"><div class="printWait" role="status"><div class="loaderTrack"><i></i></div><span>正在打印小票</span><b></b><b></b><b></b></div><img id="paper" alt=""></div><div class="ticketTools"><button class="btn primary" id="copy">复制小票</button><button class="btn" id="asPic" disabled>保存图片</button>'+(navigator.share?'<button id="share" class="change">分享</button>':'')+'</div><button id="back" class="change">返回修改</button>')
  modal.className='printDialog'
  const paper=$('#paper'),download=$('#asPic')
  $('#back').onclick=cart
@@ -25,24 +25,33 @@ function ticket(){
   }
  }
  if($('#share'))$('#share').onclick=async()=>{try{await navigator.share({text})}catch(e){if(e.name!=='AbortError')say('可以复制文字分享')}}
- document.fonts.load('36px Receipt','点菜123').catch(()=>{}).then(()=>{
-  if(!paper.isConnected)return
+ const feed=$('.feed')
+ const ready=document.fonts.load('36px Receipt','点菜123').catch(()=>{})
+ const wait=new Promise(resolve=>setTimeout(resolve,state.quiet?0:820))
+ async function print(){
   try{
+   await ready
+   if(!paper.isConnected||!modal.open)return
    const url=printImage(lines,day,time,num)
-   paper.alt=text;paper.src=url
-   paper.onload=()=>{
-    download.disabled=false
-    if(!state.quiet){
-     const len=Math.min(900,paper.height)
-     paper.animate([{transform:'translateY(-100%)'},{transform:'translateY(0)'}],{duration:Math.min(1550,680+len),easing:'steps(44,end)'})
-    }
+   paper.src=url
+   await Promise.all([paper.decode(),wait])
+   if(!paper.isConnected||!modal.open)return
+   paper.alt=text
+   feed.classList.remove('loading')
+   const duration=state.quiet?0:Math.min(1500,650+paper.height)
+   if(duration){
+    const motion=paper.animate([{transform:'translateY(-100%)'},{transform:'translateY(0)'}],{duration,easing:'steps(48,end)',fill:'backwards'})
+    await motion.finished
    }
+   if(!paper.isConnected||!modal.open)return
+   download.disabled=false
    download.onclick=()=>{
     openPanel('<h2 id="modalTitle">保存小票</h2><p>长按保存，或下载后分享</p><img id="finished" alt="点菜单"><a class="btn primary saveImage" download="点菜单-'+num+'.png">下载小票</a><button class="change" id="toTicket">返回小票</button>')
     $('#finished').src=url;$('.saveImage').href=url;$('#toTicket').onclick=ticket
    }
-  }catch{paper.alt='图片生成失败，可以复制小票';say('请复制文字分享')}
- })
+  }catch{feed.classList.remove('loading');feed.textContent='图片生成失败，请复制文字分享'}
+ }
+ print()
 }
 function printImage(lines,day,time,num){
  const c=document.createElement('canvas'),ctx=c.getContext('2d')

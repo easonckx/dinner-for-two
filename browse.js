@@ -76,10 +76,11 @@ $('#resetTaste').onclick=()=>{
  seen.clear();refresh()
 }
 
-let group=0,chapter=[],leaf=0
-const qBox=$('#query')
-const shelf=$('#shelf')
-$('#filters').innerHTML='<div class="gate"><button class="chip" data-group="0">全部</button><label class="extra"><input type="checkbox" id="fish">鱼类</label><label class="extra"><input type="checkbox" id="raw">生食</label><button id="indexBtn">目录 ☰</button></div><div class="chapters">'+groups.slice(1).map((name,i)=>'<button data-group="'+(i+1)+'">'+name+'</button>').join('')+'</div>'
+let group=0,chapter=[],pages=[],leaf=0
+const course=f=>f.group<=4?1:f.group-3
+const courses=['全部','正餐','简餐小吃','甜品','饮品']
+const qBox=$('#query'),shelf=$('#shelf')
+$('#filters').innerHTML='<div class="gate"><button class="chip" data-group="0">全部</button><label class="extra"><input type="checkbox" id="fish">鱼类</label><label class="extra"><input type="checkbox" id="raw">生食</label><button id="indexBtn">目录 ☰</button></div><div class="chapters">'+courses.slice(1).map((name,i)=>'<button data-group="'+(i+1)+'">'+name+'</button>').join('')+'</div>'
 for(const k of ['fish','raw']){
  const b=$('#'+k)
  b.checked=state[k]
@@ -94,7 +95,6 @@ $('#filters').onclick=e=>{
  if(!b)return
  group=+b.dataset.group;leaf=0;qBox.value=''
  renderMenu()
- if(group)b.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'})
 }
 qBox.oninput=()=>{group=0;leaf=0;renderMenu()}
 $('#flavors').innerHTML=flavors.map((s,i)=>'<button class="chip" data-taste="'+i+'">'+s+'</button>').join('')
@@ -107,60 +107,80 @@ function renderMenu(){
  rail.reset()
  const show=menu.filter(visible),q=qBox.value.trim()
  $('#inventory').textContent=show.length+' 类 · '+show.flatMap(f=>f.dishes).length+' 道'
- const sweet=group>=6
+ const sweet=group>=3
  $('#sweet').hidden=!sweet
  $$('#flavors button').forEach((b,i)=>{
-  b.hidden=!menu.some(f=>f.group===group&&sweetTags[f.id]?.includes(i))&&!state.sweet.includes(i)
+  b.hidden=!menu.some(f=>course(f)===group&&sweetTags[f.id]?.includes(i))&&!state.sweet.includes(i)
   b.setAttribute('aria-pressed',state.sweet.includes(i))
  })
  $$('#filters [data-group]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.group===group))
- chapter=show.filter(f=>(!group||f.group===group)&&(!q||[f.name,...f.dishes].some(s=>s.includes(q))))
+ chapter=show.filter(f=>(!group||course(f)===group)&&(!q||[f.name,groups[f.group],...f.dishes].some(s=>s.includes(q))))
+ const first=[32,0,9,6,8,33,34,35,38,40,39,16,13,36,37,59]
+ const priority=f=>extras[f.id]? -10-extras[f.id].length:first.includes(f.id)?first.indexOf(f.id):20+f.group
+ chapter.sort((a,b)=>priority(a)-priority(b))
  if(sweet&&state.sweet.length)chapter.sort((a,b)=>Number(!!flavored(b))-Number(!!flavored(a)))
- if(group===1)chapter.sort((a,b)=>[32,8,33,34,48,49,50,59].includes(b.id)-[32,8,33,34,48,49,50,59].includes(a.id))
- if(!q&&!group)chapter.sort((a,b)=>(extras[b.id]?.length||0)-(extras[a.id]?.length||0))
  if(q)chapter.sort((a,b)=>Number(b.dishes.includes(q))-Number(a.dishes.includes(q)))
- if(leaf>=chapter.length)leaf=0
- $('#match').textContent=!chapter.length?'没找到，试试其他菜名':sweet&&state.sweet.length?'喜欢的口味排在前面':q?'找到 '+chapter.length+' 类相关美食':''
+ pages=[]
+ for(const kind of new Set(chapter.map(course))){
+  const items=chapter.filter(f=>course(f)===kind)
+  for(let i=0;i<items.length;i+=4)pages.push(items.slice(i,i+4))
+ }
+ if(leaf>=pages.length)leaf=0
+ $('#match').textContent=!chapter.length?'没找到，试试其他菜名':q?'找到 '+chapter.length+' 类相关美食':''
  shelf.hidden=!chapter.length
  $('#indexBtn').disabled=!chapter.length
  if(!chapter.length){$('#spread').innerHTML='';return}
  paintPage()
 }
 function pageHTML(index){
- const f=chapter[index],q=qBox.value.trim()
- const names=f.dishes.slice().sort((a,b)=>Number(!!q&&b.includes(q))-Number(!!q&&a.includes(q))||Number(!!state.avoid[a])-Number(!!state.avoid[b]))
-
- const off=!available(f).length
- return '<button class="plate" data-food="'+f.id+'">'+pic(f.id)+'<small>'+groups[f.group]+'</small><b>'+f.name+'</b></button><div class="specials">'+names.slice(0,3).map(name=>'<button data-sample="'+f.dishes.indexOf(name)+'"><span>'+name+'</span><i></i>'+(state.avoid[name]||off?'已避开':state.cart[f.id]?.dishes.includes(name)?icon('heart'):'+')+'</button>').join('')+'<button class="btn primary" data-food="'+f.id+'">'+(off?'调整避雷':'看全部 '+f.dishes.length+' 道')+'</button></div>'
-
+ const q=qBox.value.trim(),items=pages[index]
+ return items.map(f=>{
+  const names=f.dishes.slice().sort((a,b)=>Number(!!q&&b.includes(q))-Number(!!q&&a.includes(q))||Number(!!state.avoid[a])-Number(!!state.avoid[b]))
+  const off=!available(f).length,added=!!state.cart[f.id]
+  const sample=names.filter(name=>!state.avoid[name]).slice(0,2).join(' · ')
+  return '<article class="courseBlock"><button class="illustration" data-food="'+f.id+'" aria-label="查看'+f.name+'详情">'+pic(f.id)+'</button><div class="courseInfo"><b>'+f.name+'</b><small>'+(off?'已避开':sample)+'</small></div><button class="detailBtn" data-food="'+f.id+'">查看详情 · '+names.length+' 道 ›</button><button class="quickAdd" data-quick="'+f.id+'" aria-pressed="'+added+'">'+(off?'调整避雷':added?'✓ 已加入 · 修改':'+ 加入想吃清单')+'</button></article>'
+ }).join('')
 }
 function paintPage(){
  $('#spread').innerHTML=pageHTML(leaf)
- $('#counter').textContent=(leaf+1)+' / '+chapter.length
- $('#prev').disabled=$('#next').disabled=chapter.length<2
+ $('#counter').textContent=courses[course(pages[leaf][0])]+'  '+(leaf+1)+' / '+pages.length
+ $('#prev').disabled=$('#next').disabled=pages.length<2
 }
-const nextIndex=dir=>(leaf+dir+chapter.length)%chapter.length
-const rail=swipeRail($('#spread'),dir=>pageHTML(nextIndex(dir)),dir=>{leaf=nextIndex(dir);paintPage()},()=>chapter.length>1)
+const nextIndex=dir=>(leaf+dir+pages.length)%pages.length
+const rail=swipeRail($('#spread'),dir=>pageHTML(nextIndex(dir)),dir=>{leaf=nextIndex(dir);paintPage()},()=>pages.length>1)
 $('#prev').onclick=()=>rail.turn(-1)
 $('#next').onclick=()=>rail.turn(1)
 $('#spread').onclick=e=>{
- const b=e.target.closest('[data-sample]')
+ const b=e.target.closest('[data-quick]')
  if(!b)return
- const f=chapter[leaf];food(f.id,'menu',f.dishes[b.dataset.sample])
+ const id=+b.dataset.quick,f=menu[id]
+ if(state.cart[id]||!available(f).length)return food(id)
+ const q=qBox.value.trim()
+ const exact=available(f).find(name=>name===q)
+ state.cart[id]={dishes:exact?[exact]:[],want:50,rated:false}
+ syncOrder();counts();hearts(b);say('已加入 · '+(exact||f.name))
 }
-
 shelf.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();rail.turn(e.key==='ArrowLeft'?-1:1)}}
 $('#indexBtn').onclick=$('#counter').onclick=()=>{
  openPanel('<h2 id="modalTitle">菜单目录</h2><p>点菜名，直接翻到那一页</p><div id="toc"></div>')
  const toc=$('#toc')
  for(let g=1;g<groups.length;g++){
-  const ids=chapter.map((f,i)=>f.group===g?i:-1).filter(i=>i!==-1)
-  if(!ids.length)continue
-  toc.insertAdjacentHTML('beforeend','<details '+(chapter[leaf].group===g?'open':'')+'><summary>'+groups[g]+' · '+ids.length+'</summary>'+ids.map(i=>'<button data-page="'+i+'">'+chapter[i].name+'</button>').join('')+'</details>')
+  const items=chapter.filter(f=>f.group===g)
+  if(!items.length)continue
+  toc.insertAdjacentHTML('beforeend','<details '+(pages[leaf][0].group===g?'open':'')+'><summary>'+groups[g]+' · '+items.length+'</summary>'+items.map(f=>'<button data-page="'+pages.findIndex(pg=>pg.includes(f))+'" data-target="'+f.id+'">'+f.name+'</button>').join('')+'</details>')
  }
  toc.onclick=e=>{
   if(!e.target.hasAttribute('data-page'))return
   leaf=+e.target.dataset.page;modal.close();rail.reset();paintPage();shelf.scrollIntoView({block:'nearest'})
+  const card=$('#spread [data-quick="'+e.target.dataset.target+'"]').closest('article')
+  if(!state.quiet)card.animate([{background:'#ffe09f'},{background:'transparent'}],{duration:1200})
  }
+}
+function updateCards(){
+ $$('#spread [data-quick]').forEach(b=>{
+  const id=+b.dataset.quick,added=!!state.cart[id]
+  b.setAttribute('aria-pressed',added)
+  b.textContent=!available(menu[id]).length?'调整避雷':added?'✓ 已加入 · 修改':'+ 加入想吃清单'
+ })
 }
 function refresh(){recommend();renderMenu();save()}

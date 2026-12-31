@@ -1,10 +1,17 @@
+// Translate saved picks by original ID when switching from the 50-location list.
+if(state.placeVersion!==4){
+ state.places=state.places.map(id=>previousPlaceIDs.indexOf(id)).filter(id=>id>=0)
+ state.placeVersion=4
+ save()
+}
+const districtOrder=[2,0,1,5,11,6,10]
 function places(){
  let selected=state.places.slice(),any=state.anywhere,focus=selected[0]??0,region=-1,frame
  openPanel('<h2 id="modalTitle">北京，去哪儿吃？</h2>'+
  '<div class="mapBox"><svg id="beijing" viewBox="0 0 600 340" aria-label="北京商圈示意图"><g id="land"></g><g id="mapLabels"></g><g id="pins"></g></svg>'+
  '<button id="city">全市</button><small>商圈示意 · DataV / 高德</small></div>'+
- '<div id="mapChoice"></div><div class="mapSearch"><select id="district" aria-label="查看行政区"><option value="-1">全部区域</option>'+districts.map(([name],i)=>'<option value="'+i+'">'+name+'区</option>').join('')+'</select><input id="placeQ" type="search" aria-label="搜索商圈" placeholder="搜商圈或区名"></div>'+
- '<div id="spots"></div><div class="mapSave"><button class="chip" id="anywhere">都行</button><button class="btn primary" id="savePlace"></button><button id="skipPlace">取消</button></div>')
+ '<div id="mapChoice"></div><div class="mapSearch"><select id="district" aria-label="查看行政区"><option value="-1">全部区域</option>'+districtOrder.map(i=>'<option value="'+i+'">'+districts[i][0]+'区</option>').join('')+'</select><input id="placeQ" type="search" aria-label="搜索商圈" placeholder="搜商圈或区名"></div>'+
+ '<div id="spots" aria-label="按区分列，左右滑动查看更多"></div><div class="mapSave"><button class="chip" id="anywhere">都行</button><button class="btn primary" id="savePlace"></button><button id="skipPlace">取消</button></div>')
  modal.className='mapDialog'
  const land=$('#land'),labels=$('#mapLabels'),pins=$('#pins'),district=$('#district'),q=$('#placeQ'),box=$('#mapChoice')
  const fills=['#f6be9b','#f3d790','#f6d6ad','#b8d6b1','#c6d9dd','#b3d6c9','#e8d4b9','#facf9d','#efd8a6','#cadba6','#eac1b0','#bedfcd','#c1dcb9','#c1d5d8','#f9d9a7','#e8d6b0']
@@ -66,11 +73,17 @@ function places(){
  }
  function listing(){
   const query=q.value.trim()
-  $('#spots').innerHTML=areas.map(([name,,r],i)=>{
+  const spots=$('#spots'),sx=spots.scrollLeft,sy=spots.scrollTop
+  spots.innerHTML=districtOrder.map(d=>{
+   const entries=areas.map(([name,,r],i)=>{
+   if(d!==r)return ''
    if(region>=0&&r!==region||!(name+districts[r][0]+'区').includes(query))return ''
    const at=selected.indexOf(i)
    return '<button data-spot="'+i+'" aria-pressed="'+(focus===i)+'">'+(at===0?'★ ':at>0?'✓ ':'')+name+'</button>'
+   }).join('')
+   return entries?'<section class="areaColumn"><h3>'+districts[d][0]+'区</h3>'+entries+'</section>':''
   }).join('')||'<small>没有匹配的商圈</small>'
+  spots.scrollLeft=sx;spots.scrollTop=sy
  }
  function sync(){detail();listing();paint(camera)}
  function visit(i,animate=true){
@@ -81,21 +94,22 @@ function places(){
   sync();fly(dest)
  }
  function changeRegion(r){
+  if(r!==-1&&!districtOrder.includes(r)){say('这个区暂时没有备选商圈');return}
   district.value=r;region=r;q.value='';focus=null;sync()
-  $('#spots').scrollTop=0
+  $('#spots').scrollTop=0;$('#spots').scrollLeft=0
   if(r===-1)return fly([835,845,.194])
   const bb=land.children[r].getBBox()
   fly([bb.x+bb.width/2,bb.y+bb.height/2,Math.min(4.6,490/bb.width,285/bb.height)])
  }
  $('#beijing').onclick=e=>{
   const m=e.target.closest('[data-spot]'),r=e.target.closest('[data-region]')
-  if(m)visit(+m.dataset.spot)
+  if(m){visit(+m.dataset.spot);$('#spots [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})}
   else if(r)changeRegion(+r.dataset.region)
  }
  $('#spots').onclick=e=>{if(e.target.matches('button'))visit(+e.target.dataset.spot)}
  $('#city').onclick=()=>changeRegion(-1)
  district.onchange=()=>changeRegion(+district.value)
- q.oninput=()=>{region=-1;district.value=-1;listing();$('#spots').scrollTop=0}
+ q.oninput=()=>{region=-1;district.value=-1;listing();$('#spots').scrollTop=0;$('#spots').scrollLeft=0}
  $('#anywhere').onclick=()=>{any=!any;selected=[];sync()}
  $('#savePlace').onclick=()=>{state.places=selected;state.anywhere=any;save();cart()}
  $('#skipPlace').onclick=cart

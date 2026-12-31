@@ -164,6 +164,7 @@ $$('#sliders input').forEach((input,i)=>{
 })
 
 function counts(){
+ updateCards()
  const count=picks().length
  $$('.count').forEach(el=>el.textContent=count)
  $('#avoid').textContent='避雷清单 '+Object.keys(state.avoid).length

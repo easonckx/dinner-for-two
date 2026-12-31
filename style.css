@@ -1,5 +1,5 @@
-@font-face{font-family:Cookie;src:url(assets/Cookie.woff?v=3);font-display:swap}
-@font-face{font-family:Bun;src:url(assets/Bun.woff?v=3);font-display:swap}
+@font-face{font-family:Cookie;src:url(assets/Cookie.woff?v=4);font-display:swap}
+@font-face{font-family:Bun;src:url(assets/Bun.woff?v=4);font-display:swap}
 :root{--ink:#522e20;--soft:#885d46;--red:#ec503c;--deep:#ae3728;--milk:#fff9ec;--paper:#fffef7;--line:#edd6b8;--peach:#ffe4d7;--gold:#ffcb55;--body:"PingFang SC","Microsoft YaHei",sans-serif;--round:Bun,var(--body);--title:Cookie,Bun,var(--body)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:96px}
@@ -485,3 +485,64 @@ dialog.mapDialog{width:min(96%,560px);max-height:94dvh}
 #paper{display:block;width:100%;height:auto;-webkit-touch-callout:default;user-select:auto}
 .printDialog .ticketTools{margin:0 -14px;z-index:4;background:#ede0ca;border:none}
 .printDialog #panel #back{margin-top:5px}
+
+/* A single menu sheet, four specialties per spread. */
+.spread{grid-template-columns:repeat(2,minmax(0,1fr));background:linear-gradient(90deg,#fffdf5 47%,#f4e8d4 49.95%,#f9edd8 50.1%,#fffdf5 53%);align-content:start}
+.courseBlock{display:grid;grid-template-columns:44% 56%;grid-template-rows:auto auto auto;padding:20px 16px 22px;align-items:center;justify-items:center;position:relative;min-width:0}
+.courseBlock:nth-child(n+3){border-top:1.5px dashed #d8b790}
+.courseBlock:only-child{grid-column:1/-1;background:#fffdf5;grid-template-columns:50% 50%}
+.illustration{grid-row:1/4;width:100%;height:144px}
+.illustration img{width:98%;height:100%;translate:0 calc(var(--depth,0)*-12px);rotate:calc(var(--depth,0)*-5deg)}
+.courseInfo{width:100%;display:grid;gap:6px}
+.courseInfo b{font:21px/1.18 var(--title)}
+.courseInfo small{color:var(--soft);font-size:13px;line-height:1.3}
+.detailBtn{font:15px var(--round);color:#98512e;padding:9px 2px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#d1a483}
+.quickAdd{font:15px var(--round);border-radius:24px;padding:10px 15px;background:var(--red);color:white;box-shadow:0 3px #9e3623;white-space:nowrap;transition:scale .2s}
+.quickAdd:active{scale:.95}
+.quickAdd[aria-pressed=true]{color:#47623f;background:#e2efd4;box-shadow:0 3px #91ad7c}
+#counter{min-width:104px}
+.chapters{justify-content:space-evenly;gap:4px;max-width:540px}
+.chapters button{padding:9px 8px}
+#spots{display:grid;grid-auto-columns:30.7%;grid-auto-flow:column;align-items:start;justify-content:start;grid-template-rows:max-content;gap:7px;height:clamp(145px,24dvh,226px);scrollbar-width:thin;scrollbar-color:#cb9874 #f6e7d3;overscroll-behavior:contain;overflow:auto}
+#spots .areaColumn{display:flex;flex-direction:column;gap:5px;min-width:0}
+#panel .areaColumn h3{font:16px var(--round);margin:0;padding:7px 2px;text-align:center;position:sticky;top:0;z-index:1;background:var(--milk);color:var(--ink);border-bottom:1px dashed var(--line)}
+#spots .areaColumn button{font-size:14px;padding:9px 2px;min-height:37px}
+#spots .areaColumn button:hover{color:#b12c1f;background:#ffd4c0}
+.mapDialog #panel{padding-bottom:3px}
+#mapChoice>small{min-height:32px}
+.mapDialog .mapBox{max-width:380px}
+@media(max-width:740px){
+ .spread{background:#fffdf5}
+ .courseBlock,.courseBlock:only-child{padding:9px 6px 13px;grid-template-columns:1fr;grid-template-rows:auto auto auto auto}
+ .courseBlock:nth-child(even){border-left:1.5px dashed #d8b790}
+ .illustration{grid-row:1;height:clamp(65px,9dvh,96px)}
+ .illustration img{translate:0 calc(var(--depth,0)*-5px)}
+ .courseInfo{gap:0}
+ .courseInfo b{font-size:clamp(15px,4.2vw,19px)}
+ .courseInfo small{display:none}
+ .detailBtn{font-size:13px;padding:7px 3px 9px}
+ .quickAdd{font-size:14px;padding:9px 12px}
+ #menu .chapters{margin-top:5px;gap:1px}
+ #menu .chapters button{font-size:15px;padding:7px 6px}
+ #menu #filters{margin-top:6px;margin-bottom:5px}
+ #menu .find{margin:12px auto 8px}
+ .turns{margin-top:3px}
+}
+@media(max-width:365px){
+ .quickAdd{font-size:13px;padding:9px}
+ #spots .areaColumn button{font-size:13px}
+ #menu .chapters button{font-size:14px;padding:7px 4px}
+ .courseInfo b{font-size:14px}
+}
+@media(max-height:750px){.mapDialog .mapBox{max-width:280px}#spots{height:140px}}
+.feed.loading{height:clamp(230px,43dvh,410px);background:linear-gradient(#fffbed,#fffef5);border-bottom:2px dashed #d4c6b2}
+.feed.loading #paper{position:absolute;opacity:0;visibility:hidden}
+.printWait{display:none}
+.loading .printWait{display:flex;position:absolute;inset:0;justify-content:center;align-items:center;gap:6px;color:#46382c;font:17px Receipt,monospace}
+.loaderTrack{position:absolute;top:calc(50% - 38px);width:70%;height:13px;background:repeating-linear-gradient(90deg,#b4a795 0 2px,transparent 2px 5px);opacity:.85;overflow:hidden}
+.loaderTrack i{display:block;width:28%;height:100%;background:#40382d;animation:printScan .5s ease-in-out infinite alternate}
+.printWait b{height:6px;width:6px;background:#6c5542;animation:printBlink .7s ease-in-out infinite}
+.printWait b:nth-last-child(2){animation-delay:.14s}.printWait b:last-child{animation-delay:.28s}
+.printDialog:has(.loading) .machine i{animation:printBlink .32s linear infinite}
+@keyframes printScan{from{translate:0 0}to{translate:260% 0}}
+@keyframes printBlink{50%{opacity:.18}}
