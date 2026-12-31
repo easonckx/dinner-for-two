@@ -8,19 +8,20 @@
 <title>今天想吃什么呀？ · 和你吃饭研究所</title>
 <meta name="description" content="今天的菜单，由你的心情决定。你负责挑喜欢的，我负责安排。">
 <link rel="icon" href="assets/m7.webp">
-<link rel="preload" href="assets/Cookie.woff?v=4" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="assets/chef.webp" as="image">
-<link rel="stylesheet" href="style.css?v=4">
-<script defer src="menu.js?v=4"></script>
-<script defer src="flavors.js?v=4"></script>
-<script defer src="swipe.js?v=4"></script>
-<script defer src="app.js?v=4"></script>
-<script defer src="browse.js?v=4"></script>
-<script defer src="districts.js?v=4"></script>
-<script defer src="places.js?v=4"></script>
-<script defer src="print.js?v=4"></script>
-<script defer src="scroll.js?v=4"></script>
-<script defer src="choices.js?v=4"></script>
+<link rel="preload" href="assets/Head.woff?v=5" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/chef-mobile.webp" media="(max-width: 700px)" as="image" fetchpriority="high">
+<link rel="preload" href="assets/chef.webp" media="(min-width: 701px)" as="image" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=5">
+<script defer src="menu.js?v=5"></script>
+<script defer src="flavors.js?v=5"></script>
+<script defer src="swipe.js?v=5"></script>
+<script defer src="app.js?v=5"></script>
+<script defer src="browse.js?v=5"></script>
+<script defer src="districts.js?v=5"></script>
+<script defer src="places.js?v=5"></script>
+<script defer src="print.js?v=5"></script>
+<script defer src="scroll.js?v=5"></script>
+<script defer src="choices.js?v=5"></script>
 </head>
 <body>
 <div class="awning" aria-hidden="true"><div class="sign"><img src="assets/m7.webp" alt=""><strong>小猫开饭啦</strong><div><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg></div></div></div>
@@ -49,7 +50,7 @@
 <div class="actions"><a href="#mood" class="btn primary"><svg><use href="#paw"/></svg>开始点餐</a><button class="btn" data-roll><svg><use href="#die"/></svg>随机抽一张</button></div>
 </div>
 <div class="scene">
-<button id="chef" aria-label="和小猫打招呼"><img src="assets/chef.webp" alt="小猫厨师在格子餐布上摆好了火锅和蛋糕" width="1344" height="896" fetchpriority="high"></button>
+<button id="chef" aria-label="和小猫打招呼"><picture><source media="(max-width: 700px)" srcset="assets/chef-mobile.webp"><img src="assets/chef.webp" alt="小猫厨师在格子餐布上摆好了火锅和蛋糕" width="1344" height="896" fetchpriority="high"></picture></button>
 <svg class="twinkle"><use href="#spark"/></svg><svg class="twinkle small"><use href="#spark"/></svg>
 </div>
 </section>
@@ -90,7 +91,7 @@
 </div>
 </section>
 </main>
-<footer><button class="logo" data-cart><img src="assets/m4.webp" width="54" height="54" alt="">看看我的想吃清单</button><a href="#top">回到开头 ↑</a></footer>
+<footer><button class="logo" data-cart><img loading="lazy" src="assets/m4.webp" width="54" height="54" alt="">看看我的想吃清单</button><a href="#top">回到开头 ↑</a></footer>
 <button class="dock btn primary" data-cart hidden><svg><use href="#heart"/></svg>想吃清单 <b class="count">0</b><svg><use href="#arrow"/></svg></button>
 <dialog id="modal" aria-labelledby="modalTitle"><button id="closeBtn" aria-label="关闭" class="round"><svg><use href="#close"/></svg></button><div id="panel"></div></dialog>
 <div id="toast" role="status"></div>

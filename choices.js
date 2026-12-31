@@ -19,10 +19,10 @@ function syncOrder(){
  if(!keys.includes(state.champ))state.champ=''
  if(state.order.length)keys.forEach(k=>{if(!state.order.includes(k)){state.order.push(k)}})
 }
-function dishArt(p){
+function dishArt(p,lazy=false){
  const drawings={'白切鸡':67,'三鲜锅贴':4,'炙子烤肉':9,'北京烤鸭':13,'蛋包饭':21,'京酱肉丝':33,'东坡肉':34,'蜜汁叉烧':32,'烤馒头片':14,'烧肉拼盘':32,'牛丼':49,'虾饺':61,'手抓羊肉':36,'烤鸡翅':39,'芋泥鲜奶':7,'拿铁':29,'柠檬挞':45,'草莓千层':2,'椰子鸡':40,'鲜虾云吞':24,'香辣虾':10,'牛肉塔可':23,'炸鸡块定食':22,'鲜虾肠粉':61}
  const art=drawings[p.name]
- return art==null?pic(p.id):'<img alt="" src="assets/f'+art+'.webp">'
+ return art==null?pic(p.id,'f',lazy):'<img alt="" '+(lazy?'loading="lazy" decoding="async" fetchpriority="low" ':'')+'src="assets/f'+art+'.webp">'
 }
 function tier(p){return tierNames[state.tiers[p.key]]||''}
 function areaSummary(){

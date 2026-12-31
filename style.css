@@ -1,6 +1,7 @@
-@font-face{font-family:Cookie;src:url(assets/Cookie.woff?v=4);font-display:swap}
-@font-face{font-family:Bun;src:url(assets/Bun.woff?v=4);font-display:swap}
-:root{--ink:#522e20;--soft:#885d46;--red:#ec503c;--deep:#ae3728;--milk:#fff9ec;--paper:#fffef7;--line:#edd6b8;--peach:#ffe4d7;--gold:#ffcb55;--body:"PingFang SC","Microsoft YaHei",sans-serif;--round:Bun,var(--body);--title:Cookie,Bun,var(--body)}
+@font-face{font-family:Head;src:url(assets/Head.woff?v=5);font-display:swap}
+@font-face{font-family:Cookie;src:url(assets/Cookie.woff?v=5);font-display:swap}
+@font-face{font-family:Bun;src:url(assets/Bun.woff?v=5);font-display:swap}
+:root{--ink:#522e20;--soft:#885d46;--red:#ec503c;--deep:#ae3728;--milk:#fff9ec;--paper:#fffef7;--line:#edd6b8;--peach:#ffe4d7;--gold:#ffcb55;--body:"PingFang SC","Microsoft YaHei",sans-serif;--round:Bun,var(--body);--title:Head,Cookie,Bun,var(--body)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:96px}
 main{overflow-x:clip}

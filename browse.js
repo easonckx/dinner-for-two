@@ -54,7 +54,7 @@ function recommend(){
  batch=nextBatch()
  suggestions.innerHTML=batch.map((p,i)=>{
   const labels=state.touched.slice(-2).map(axis=>level(axis,Math.round(p.tags[axis]*100/9)))
-  return '<button class="idea" data-idea="'+i+'">'+dishArt(p)+'<span><b>'+p.name+'</b><small>'+[menu[p.id].name,...labels].join(' · ')+'</small></span>'+icon('arrow')+'</button>'
+  return '<button class="idea" data-idea="'+i+'">'+dishArt(p,true)+'<span><b>'+p.name+'</b><small>'+[menu[p.id].name,...labels].join(' · ')+'</small></span>'+icon('arrow')+'</button>'
  }).join('')||'<p>这个口味暂时没有合适的，换个分类试试吧。</p>'
  $('#change').disabled=!batch.length
 }
@@ -138,7 +138,7 @@ function pageHTML(index){
   const names=f.dishes.slice().sort((a,b)=>Number(!!q&&b.includes(q))-Number(!!q&&a.includes(q))||Number(!!state.avoid[a])-Number(!!state.avoid[b]))
   const off=!available(f).length,added=!!state.cart[f.id]
   const sample=names.filter(name=>!state.avoid[name]).slice(0,2).join(' · ')
-  return '<article class="courseBlock"><button class="illustration" data-food="'+f.id+'" aria-label="查看'+f.name+'详情">'+pic(f.id)+'</button><div class="courseInfo"><b>'+f.name+'</b><small>'+(off?'已避开':sample)+'</small></div><button class="detailBtn" data-food="'+f.id+'">查看详情 · '+names.length+' 道 ›</button><button class="quickAdd" data-quick="'+f.id+'" aria-pressed="'+added+'">'+(off?'调整避雷':added?'✓ 已加入 · 修改':'+ 加入想吃清单')+'</button></article>'
+  return '<article class="courseBlock"><button class="illustration" data-food="'+f.id+'" aria-label="查看'+f.name+'详情">'+pic(f.id,'f',true)+'</button><div class="courseInfo"><b>'+f.name+'</b><small>'+(off?'已避开':sample)+'</small></div><button class="detailBtn" data-food="'+f.id+'">查看详情 · '+names.length+' 道 ›</button><button class="quickAdd" data-quick="'+f.id+'" aria-pressed="'+added+'">'+(off?'调整避雷':added?'✓ 已加入 · 修改':'+ 加入想吃清单')+'</button></article>'
  }).join('')
 }
 function paintPage(){

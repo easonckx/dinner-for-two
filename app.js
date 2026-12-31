@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
-const pic=(id,p='f',lazy=false)=>'<img alt="" '+(lazy?'loading="lazy" ':'')+'src="assets/'+p+(p==='f'?menu[id].art:id)+'.webp">'
+const pic=(id,p='f',lazy=false)=>'<img alt="" '+(lazy?'loading="lazy" decoding="async" fetchpriority="low" ':'')+'src="assets/'+p+(p==='f'?menu[id].art:id)+'.webp">'
 const key='dinner-lab-v2'
 let state={mood:[],taste:[50,50,50,50],cart:{},after:[],note:'',touched:[],fish:false,raw:false,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches,avoid:{},sweet:[],places:[],anywhere:false,drawn:[],last:null,order:[],tiers:{},champ:''}
 try{
@@ -85,7 +85,7 @@ window.addEventListener('pointermove',e=>{
  scene.style.setProperty('--dy',((e.clientY/innerHeight-.5)*10)+'px')
 },{passive:true})
 const strip=[38,32,2,9,7,3,18,4,15,14,30,6]
-$('#ticker').innerHTML=[0,1].map(copy=>'<div class="run" '+(copy?'aria-hidden="true"':'')+'>'+strip.map(i=>'<button '+(copy?'tabindex="-1"':'')+' data-food="'+i+'">'+pic(i)+menu[i].name+'</button>'+icon('heart')).join('')+'</div>').join('')
+$('#ticker').innerHTML=[0,1].map(copy=>'<div class="run" '+(copy?'aria-hidden="true"':'')+'>'+strip.map(i=>'<button '+(copy?'tabindex="-1"':'')+' data-food="'+i+'">'+pic(i,'ribbon',true)+menu[i].name+'</button>'+icon('heart')).join('')+'</div>').join('')
 let page=0
 function toggle(arr,value){
  const index=arr.indexOf(value)
@@ -93,7 +93,7 @@ function toggle(arr,value){
  else arr.splice(index,1)
 }
 function catsHTML(n){
- return moods.map(([name],i)=>Math.floor(i/6)!==n?'':'<button class="cat" style="--bg:'+['#ffeab7','#e5eedb','#ffdfd8','#ffe7c8','#f7dfe6','#e6ebf5'][i%6]+'" data-mood="'+i+'" aria-pressed="'+state.mood.includes(i)+'">'+pic(i,'m')+name+'</button>').join('')
+ return moods.map(([name],i)=>Math.floor(i/6)!==n?'':'<button class="cat" style="--bg:'+['#ffeab7','#e5eedb','#ffdfd8','#ffe7c8','#f7dfe6','#e6ebf5'][i%6]+'" data-mood="'+i+'" aria-pressed="'+state.mood.includes(i)+'">'+pic(i,'m',true)+name+'</button>').join('')
 }
 function cats(n,slide=false){
  page=n
