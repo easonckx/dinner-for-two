@@ -70,7 +70,7 @@ function hearts(target){
 let hello=0
 $('#chef').onclick=e=>{
  hearts(e.currentTarget)
- say(['想吃什么？小猫来记！','今天也要好好吃饭。','再戳两下，看看小猫藏了什么。','还有一下……','恭喜解锁隐藏菜单：饭后再来一份甜点！'][hello++%5])
+ say(['想吃什么？小猫来记！','今天也要好好吃饭。','再戳两下，看看小猫藏了什么。','还有一下……','恭喜获得许愿卡一张！'][hello++%5])
 }
 const curtain=$('.awning')
 try{
